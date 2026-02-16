@@ -1,0 +1,227 @@
+{% extends 'front_office/index.html.twig' %}
+
+{% block content %}
+<head>
+    <link href="{{ asset('css/articles.css') }}" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+
+<div class="forum-container">
+    <h1 class="forum-title">{{ user.role.value }}</h1> 
+
+    {% if user.role.value == "Medecin" %}
+        <div id="openModalBtn" class="post-box">Quoi de neuf ?</div>
+
+        <div id="createArticleModal" class="modal" {% if form_errors(form) is not empty %} style="display: block;" {% endif %}>
+            <div class="modal-content">
+                <span class="close">×</span>
+                <h2>Créer un nouvel article</h2>
+
+                {{ form_start(form, {'attr': {'id': 'articleForm', 'novalidate': 'novalidate'}}) }} 
+
+                <div class="form-group">
+                    {{ form_label(form.title) }}
+                    {{ form_widget(form.title, {'attr': {'class': 'form-control'}}) }}
+                    {{ form_errors(form.title) }}
+                </div>
+
+                <div class="form-group">
+                    {{ form_label(form.content) }}
+                    {{ form_widget(form.content, {'attr': {'class': 'form-control'}}) }}
+                    {{ form_errors(form.content) }}
+                </div>
+
+                <button type="submit" class="btn btn-primary">Créer</button>
+
+                {{ form_end(form) }}
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="articles">
+        {% for article in pagination %}
+            <div class="article-card">
+                <div class="article-header">
+                    <div class="author-info">
+                        <img src="
+                                {% if article.user and article.user.image %}
+                                    {{ asset('uploads/images/' ~ article.user.image) }}
+                                {% else %}
+                                    https://bootdey.com/img/Content/avatar/avatar1.png
+                                {% endif %}
+                            " 
+                             alt="Avatar" class="author-avatar">
+                        <div>
+                            <h2 class="article-title">{{ article.user.name }}</h2>
+                            <p class="article-time">{{ article.date|date('Y-m-d') }}</p>
+                        </div>
+                    </div>
+
+                    {% if user.role.value == "Medecin" and article.user.id == user.id %}
+                        <div class="article-menu">
+                            <div class="action-buttons">
+                                <a href="{{ path('app_articles_edit', {'id': article.id}) }}" class="btn2 btn-edit">
+                                    <i class="fas fa-pen"></i>
+                                </a>
+                                <form method="post" action="{{ path('app_articles_delete', {'id': article.id}) }}" class="delete-form" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet article ?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ article.id) }}">
+                                    <button type="submit" class="btn2 btn-delete">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="article-content">
+                    <h2 class="article-title">{{ article.title }}</h2>
+                    <p class="article-text">{{ article.content }}</p>
+                </div>
+
+                <!-- Section des commentaires -->
+                <div class="article-comments">
+                    <div class="comments-header">
+                        <h3>Commentaires</h3>
+                        <a href="{{ path('comment_new', {'articleId': article.id}) }}" class="btn2 btn-comment">
+                            <i class="fas fa-plus rotate-icon"></i>
+                        </a>
+                    </div>
+
+                    {% for comment in article.comments %}
+                        <div class="comment-card">
+                            <div class="comment-header">
+                                <div class="comment-author">
+                                    <strong>{{ comment.author }}</strong> - {{ comment.createdAt|date('Y-m-d H:i') }}
+                                    {% if comment.updatedAt %}
+                                        <br><small>Modifié le : {{ comment.updatedAt|date('Y-m-d H:i') }}</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="comment-content">
+                                <p>{{ comment.content }}</p>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% else %}
+            <p>Aucun article trouvé sur cette page.</p>
+        {% endfor %}
+
+        <div class="navigation">
+            {{ knp_pagination_render(pagination) }}
+        </div>
+    </div>
+</div>
+
+<style>
+.action-buttons {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.btn2 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    transition: 0.3s;
+    font-size: 16px;
+    text-decoration: none;
+}
+
+.btn-edit {
+    background-color: #3498db;
+    color: white;
+}
+
+.btn-edit:hover {
+    background-color: #2980b9;
+}
+
+.btn-delete {
+    background-color: #e74c3c;
+    color: white;
+}
+
+.btn-delete:hover {
+    background-color: #c0392b;
+}
+
+.btn-comment {
+    background-color: #3498db;
+    color: white;
+}
+
+.btn-comment:hover {
+    background-color: #2980b9;
+}
+
+.rotate-icon {
+    transition: transform 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+}
+
+.btn-comment:hover .rotate-icon {
+    transform: rotate(360deg);
+}
+
+.comments-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.navigation {
+    margin-top: 20px;
+    text-align: center;
+}
+
+.post-box {
+    padding: 15px;
+    border: 1px solid #ccc;
+    border-radius: 35px;
+    background-color: #f9f9f9;
+    cursor: pointer;
+    text-align: left;
+    margin-bottom: 15px;
+    font-size: 18.5px;
+    color: grey; 
+}
+
+.post-box:hover {
+    background-color:#ffffff;
+}
+</style>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const modal = document.getElementById("createArticleModal");
+        const openModalBtn = document.getElementById("openModalBtn");
+        const closeModalBtn = document.querySelector(".close");
+
+        if (modal.querySelector(".form-error") !== null) {
+            modal.style.display = "block";
+        }
+
+        openModalBtn.onclick = function() {
+            modal.style.display = "block";
+        };
+
+        closeModalBtn.onclick = function() {
+            modal.style.display = "none";
+        };
+
+        window.onclick = function(event) {
+            if (event.target === modal) {
+                modal.style.display = "none";
+            }
+        };
+    });
+</script>
+{% endblock %}

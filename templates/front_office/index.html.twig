@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>CareNova</title>
+  <meta name="description" content="">
+  <meta name="keywords" content="">
+
+
+
+  <!-- Favicons -->
+<link href="{{ asset('img/CareNova.png') }}" rel="icon">
+<link href="{{ asset('img/apple-touch-icon.png') }}" rel="apple-touch-icon">
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Raleway:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+
+  <!-- Vendor CSS Files -->
+  <link href="{{asset('vendor/bootstrap/css/bootstrap.min.css')}}" rel="stylesheet">
+  <link href="{{asset('vendor/bootstrap-icons/bootstrap-icons.css')}}" rel="stylesheet">
+  <link href="{{asset('vendor/aos/aos.css')}}" rel="stylesheet">
+  <link href="{{asset('vendor/fontawesome-free/css/all.min.css')}}" rel="stylesheet">
+  <link href="{{asset('vendor/glightbox/css/glightbox.min.css')}}" rel="stylesheet">
+  <link href="{{asset('/vendor/swiper/swiper-bundle.min.css')}}" rel="stylesheet">
+
+  <!-- Main CSS File -->
+  <link href="{{ asset('css/main.css') }}" rel="stylesheet">
+
+</head>
+
+<body class="index-page">
+
+  <header id="header" class="header sticky-top">
+
+    <div class="topbar d-flex align-items-center">
+      <div class="container d-flex justify-content-center justify-content-md-between">
+        <div class="contact-info d-flex align-items-center">
+          <i class="bi bi-envelope d-flex align-items-center"><a href="mailto:CareNova@esprit.tn">CareNova@esprit.tn</a></i>
+          <i class="bi bi-phone d-flex align-items-center ms-4"><span>+216 99 999 999</span></i>
+        </div>
+        <div class="social-links d-none d-md-flex align-items-center">
+          <a href="https://x.com/CareNova75982" class="twitter" target="_blank"><i class="bi bi-twitter-x" ></i></a>
+          <a href="https://www.facebook.com/profile.php?id=61572644826741" class="facebook" target="_blank"><i class="bi bi-facebook"></i></a>
+          <a href="https://www.instagram.com/carenova2025/" class="instagram" target="_blank"><i class="bi bi-instagram" ></i></a>
+        </div>
+      </div>
+    </div><!-- End Top Bar -->
+
+    <div class="branding d-flex align-items-center">
+
+      <div class="container position-relative d-flex align-items-center justify-content-between">
+        <a href="{{ path('app_front_office') }}" class="logo d-flex align-items-center me-auto">
+          <!-- Uncomment the line below if you also wish to use an image logo -->
+          <!-- <img src="assets/img/logo.png" alt=""> -->
+          <h1 class="sitename">CareNova</h1>
+        </a>
+        
+        <nav id="navmenu" class="navmenu">
+          {% block navmenu %}
+          <ul>
+            <li><a href="{{ path('app_front_office') }}" class="{{ current_route == 'app_front_office' ? 'active' : '' }}">Accueil</a></li>
+            <li><a href="{{ path('app_espace_patient') }}" class="{{ current_route == 'app_espace_patient' ? 'active' : '' }}">Espace Patient</a></li>
+            <li><a href="{{ path('app_espace_docteur') }}" class="{{ current_route == 'app_espace_docteur' ? 'active' : '' }}">Espace Docteur</a></li>
+            <li><a href="{{ path('app_donnee_biometrique') }}" class="{{ current_route == 'app_donnee_biometrique' ? 'active' : '' }}">Suivi Médicale</a></li>
+            
+           
+            <li><a href="{{ path('app_paiement') }}" class="{{ current_route == 'app_paiement' ? 'active' : '' }}">Paiement</a></li>
+
+            <li><a href="{{ path('app_articles') }}" class="{{ current_route == 'app_articles' ? 'active' : '' }}">Forum</a></li>
+            <li><a href="{{ path('app_patient_alerte_gerer') }}" class="{{ current_route == 'app_patient_alerte_gerer' ? 'active' : '' }}">Alertes</a></li>
+
+            
+          </ul>
+          {% endblock %} {# 👈 Fermez le bloc #}
+          <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
+        </nav>
+  <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button" 
+         data-bs-toggle="dropdown" aria-expanded="false">
+        <span class="ms-2"></span>
+      </a>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li><a class="dropdown-item" href="{{ path('user_profil') }}"><i class="bi bi-person me-2"></i>Profil</a></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><a class="dropdown-item" href="{{ path('app_logout') }}">
+             <i class="bi bi-box-arrow-right me-2"></i>Déconnexion</a>
+        </li>
+      </ul>
+        <a class="cta-btn d-none d-sm-block" href="#appointment">Prendre rendez-vous</a>
+
+      </div>
+
+    </div>
+
+  </header>
+{% block content %}
+  <main class="main">
+
+    <!-- Hero Section -->
+    <section id="hero" class="hero section light-background">
+
+        <img src="{{ asset('img/hero-bg.jpg') }}" alt="" data-aos="fade-in">
+
+      <div class="container position-relative">
+
+        <div class="welcome position-relative" data-aos="fade-down" data-aos-delay="100">
+          <h2>Welcome to CareNova</h2>
+          <p>   Une plateforme innovante de santé connectée, permettant  </br>
+                la téléconsultation, l’accès à des conseils médicaux et </br>
+                l’achat sécurisé de médicaments.</p>
+        </div><!-- End Welcome -->
+
+        <div class="content row gy-4">
+          <div class="col-lg-4 d-flex align-items-stretch">
+            <div class="why-box" data-aos="zoom-out" data-aos-delay="200">
+              <h3>Pourquoi choisir CareNova?</h3>
+              <p>
+                    CareNova combine innovation et soins, offrant des services connectés, fiables et accessibles. 
+                    Ce nom incarne une santé moderne, éducative et tournée vers l'avenir, en mettant l'accent 
+                    sur l'IA et l'accompagnement personnalisé.
+              </p>
+             <div class="text-center">
+              <a href="{{ path('app_login') }}" class="more-btn {{ app.request.attributes.get('_route') == 'app_login' ? 'active' : '' }}">
+                        Login <i class="bi bi-chevron-right"></i>
+              </a>
+            </div>
+
+            </div>
+          </div><!-- End Why Box -->
+
+          <div class="col-lg-8 d-flex align-items-stretch">
+            <div class="d-flex flex-column justify-content-center">
+              <div class="row gy-4">
+
+                <div class="col-xl-4 d-flex align-items-stretch">
+                  <div class="icon-box" data-aos="zoom-out" data-aos-delay="300">
+                    <i class="bi bi-clipboard-data"></i>
+                    <h4>Forum médical</h4>
+                    <p>Notre forum médical permet aux patients de poser des questions et d'obtenir des conseils personnalisés 
+                    de la part de professionnels de santé, offrant ainsi un espace d’échange sécurisé et fiable</p>
+                  </div>
+                </div><!-- End Icon Box -->
+
+                <div class="col-xl-4 d-flex align-items-stretch">
+                  <div class="icon-box" data-aos="zoom-out" data-aos-delay="400">
+                    <i class="bi bi-clipboard2-pulse"></i>
+                    <h4>Consultations en ligne</h4>
+                    <p>Bénéficiez de consultations médicales rapides et fiables depuis le confort de votre domicile 
+                    grâce à nos outils numériques avancés.</p>
+                  </div>
+                </div><!-- End Icon Box -->
+
+                <div class="col-xl-4 d-flex align-items-stretch">
+                  <div class="icon-box" data-aos="zoom-out" data-aos-delay="500">
+                    <i class="bi bi-graph-up"></i>
+                    <h4>Analyse de données Biométrique</h4>
+                    <p>Suivez facilement votre santé grâce à notre outil innovant : enregistrez vos données comme le poids et la tension, recevez des rapports détaillés.</p>
+                  </div>
+                </div><!-- End Icon Box -->
+
+              </div>
+            </div>
+          </div>
+        </div><!-- End  Content-->
+
+      </div>
+
+    </section><!-- /Hero Section -->
+
+    <!-- About Section -->
+    <section id="about" class="about section">
+
+      <div class="container">
+
+        <div class="row gy-4 gx-5">
+
+          <div class="col-lg-6 position-relative align-self-start" data-aos="fade-up" data-aos-delay="200">
+            <img src="{{ asset('img/about.jpg') }}" class="img-fluid" alt="">
+            <a href="https://www.youtube.com/watch?v=Y7f98aduVJ8" class="glightbox pulsating-play-btn"></a>
+          </div>
+
+          <div class="col-lg-6 content" data-aos="fade-up" data-aos-delay="100">
+            <h3>À Propos </h3>
+            <p>
+                Bienvenue sur CareNova, la plateforme médicale dédiée à la gestion de votre santé. 
+                Nous avons conçu ce site pour offrir aux patients une solution simple et efficace pour gérer 
+                leurs rendez-vous médicaux, consulter leurs informations de santé, et accéder à des conseils adaptés à leurs besoins.
+                Notre mission est de faciliter l'accès aux soins, en mettant à votre disposition des outils pratiques 
+                et sécurisés pour mieux suivre votre parcours médical, où que vous soyez.
+                Que vous soyez à la recherche d'un médecin, d'une consultation à distance, 
+                ou d'un suivi personnalisé, CareNova est là pour vous accompagner. 
+                Notre priorité : votre santé et votre confort.
+            </p>
+            <ul>
+              <li>
+                <div>
+                  <h5>Accessibilité</h5>
+                  <p>Un site intuitif et facile à utiliser pour tous</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <h5>Confidentialité</h5>
+                  <p>Nous garantissons la sécurité de vos données médicales</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <h5>Proximité</h5>
+                  <p>Des services proches de vos besoins, disponibles en ligne 24/7</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section><!-- /About Section -->
+
+    <!-- Stats Section -->
+    <section id="stats" class="stats section light-background">
+
+<div class="container" data-aos="fade-up" data-aos-delay="100">
+  <div class="row gy-4 justify-content-center">
+    <div class="col-lg-3 col-md-6 d-flex flex-column align-items-center">
+      <i class="fa-solid fa-user-doctor"></i>
+      <div class="stats-item">
+        <span data-purecounter-start="0" data-purecounter-end="85" data-purecounter-duration="1" class="purecounter"></span>
+        <p>Médecins</p>
+      </div>
+    </div><!-- End Stats Item -->
+
+    <div class="col-lg-3 col-md-6 d-flex flex-column align-items-center">
+      <i class="fa-regular fa-hospital"></i>
+      <div class="stats-item">
+        <span data-purecounter-start="0" data-purecounter-end="18" data-purecounter-duration="1" class="purecounter"></span>
+        <p>Départements</p>
+      </div>
+    </div><!-- End Stats Item -->
+  </div>
+</div>
+
+
+    </section><!-- /Stats Section -->
+
+    <!-- Services Section -->
+    <section id="services" class="services section">
+
+      <!-- Section Title -->
+      <div class="container section-title" data-aos="fade-up">
+        <h2>Services</h2>
+        <p>Découvrez nos services innovants pour une meilleure santé.</p>
+      </div><!-- End Section Title -->
+
+      <div class="container">
+
+        <div class="row gy-4">
+
+          <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
+            <div class="service-item  position-relative">
+              <div class="icon">
+                <i class="fas fa-heartbeat"></i>
+              </div>
+              <a href="#" class="stretched-link">
+                <h3>Téléconsultation</h3>
+              </a>
+              <p> Les patients peuvent réserver des consultations vidéo avec des médecins disponibles.</p>
+            </div>
+          </div><!-- End Service Item -->
+
+          <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
+            <div class="service-item position-relative">
+              <div class="icon">
+                <i class="fas fa-pills"></i>
+              </div>
+              <a href="#" class="stretched-link">
+                <h3>Analyse de Données Biométriques</h3>
+              </a>
+              <p>Service de collecte et d’analyse des données de santé, comme le poids et la tension, avec génération de rapports détaillés.</p>
+            </div>
+          </div><!-- End Service Item -->
+
+          <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="300">
+            <div class="service-item position-relative">
+              <div class="icon">
+                <i class="fas fa-hospital-user"></i>
+              </div>
+              <a href="#" class="stretched-link">
+                <h3>Forum médical</h3>
+              </a>
+              <p>Un espace collaboratif où les médecins peuvent partager des articles, échanger des idées et discuter des avancées dans le domaine médical.</p>
+            </div>
+          </div><!-- End Service Item -->
+        </div>
+
+      </div>
+
+    </section><!-- /Services Section -->
+
+    <!-- Departments Section -->
+    <section id="departments" class="departments section">
+
+      <!-- Section Title -->
+      <div class="container section-title" data-aos="fade-up">
+        <h2>Départements</h2>
+        <p>Explorez nos départements spécialisés offrant des soins de qualité, adaptés à chaque besoin médical et encadrés par des experts passionnés.</p>
+      </div><!-- End Section Title -->
+
+      <div class="container" data-aos="fade-up" data-aos-delay="100">
+
+        <div class="row">
+          <div class="col-lg-3">
+            <ul class="nav nav-tabs flex-column">
+              <li class="nav-item">
+                <a class="nav-link active show" data-bs-toggle="tab" href="#departments-tab-1">Cardiologie</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="tab" href="#departments-tab-2">Médecine générale</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="tab" href="#departments-tab-3">Psychiatrie</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="tab" href="#departments-tab-4">Pédiatrie</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" data-bs-toggle="tab" href="#departments-tab-5">Neurologie</a>
+              </li>
+            </ul>
+          </div>
+          <div class="col-lg-9 mt-4 mt-lg-0">
+            <div class="tab-content">
+              <div class="tab-pane active show" id="departments-tab-1">
+                <div class="row">
+                  <div class="col-lg-8 details order-2 order-lg-1">
+                    <h3>Cardiologie</h3>
+                    <p>Le département de Cardiologie offre des soins spécialisés pour le diagnostic, le traitement et la prévention des maladies cardiaques. Nos cardiologues experts vous accompagnent avec des technologies de pointe pour assurer une prise en charge optimale de votre santé cardiovasculaire.</p>
+                  </div>
+                  <div class="col-lg-4 text-center order-1 order-lg-2">
+                        <img src="{{ asset('img/departments-1.jpg') }}" alt="" class="img-fluid">
+                  </div>
+                </div>
+              </div>
+              <div class="tab-pane" id="departments-tab-2">
+                <div class="row">
+                  <div class="col-lg-8 details order-2 order-lg-1">
+                    <h3>Médecine générale</h3>
+                    <p>La médecine générale offre des soins primaires, diagnostique et traite une large gamme de maladies, et assure un suivi global des patients de tous âges.
+                        Elle met l'accent sur une approche holistique, prenant en compte la santé physique, mentale et sociale.</p>
+                  </div>
+                  <div class="col-lg-4 text-center order-1 order-lg-2">
+                        <img src="{{ asset('img/departments-2.jpg') }}" alt="" class="img-fluid">
+                  </div>
+                </div>
+              </div>
+              <div class="tab-pane" id="departments-tab-3">
+                <div class="row">
+                  <div class="col-lg-8 details order-2 order-lg-1">
+                    <h3>Psychiatrie</h3>
+                    <p>La psychiatrie est une spécialité médicale qui se concentre sur le diagnostic, le traitement et la prévention des troubles mentaux, émotionnels et comportementaux.
+                        Elle aide les patients à retrouver un équilibre psychologique grâce à des thérapies, des médicaments ou des interventions adaptées.</p>
+                  </div>
+                  <div class="col-lg-4 text-center order-1 order-lg-2">
+                        <img src="{{ asset('img/departments-3.jpg') }}" alt="" class="img-fluid">
+                  </div>
+                </div>
+              </div>
+              <div class="tab-pane" id="departments-tab-4">
+                <div class="row">
+                  <div class="col-lg-8 details order-2 order-lg-1">
+                    <h3>Pédiatrie</h3>
+                    <p>La pédiatrie est une spécialité médicale dédiée à la santé des nourrissons, des enfants et des adolescents.
+                        Elle assure le suivi du développement, la prévention, le diagnostic et le traitement des maladies spécifiques à cette tranche d'âge.</p>
+                  </div>
+                  <div class="col-lg-4 text-center order-1 order-lg-2">
+                    <img src="{{ asset('img/departments-4.jpg') }}" alt="" class="img-fluid">
+                  </div>
+                </div>
+              </div>
+              <div class="tab-pane" id="departments-tab-5">
+                <div class="row">
+                  <div class="col-lg-8 details order-2 order-lg-1">
+                    <h3>Neurologie</h3>
+                    <p>La neurologie est une spécialité médicale qui étudie et traite les troubles du système nerveux, incluant le cerveau, la moelle épinière et les nerfs.
+                        Elle prend en charge des pathologies comme les migraines, les AVC, l’épilepsie et les maladies neurodégénératives.</p>
+                  </div>
+                  <div class="col-lg-4 text-center order-1 order-lg-2">
+                    <img src="{{ asset('img/departments-5.jpg') }}" alt="" class="img-fluid">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </section><!-- /Departments Section -->
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact section">
+
+      <!-- Section Title -->
+      <div class="container section-title" data-aos="fade-up">
+        <h2>Contact</h2>
+        <p>Contactez-nous facilement pour toute question, prise de rendez-vous ou assistance. Notre équipe est à votre écoute pour vous offrir le meilleur service.</p>
+      </div><!-- End Section Title -->
+
+      <div class="mb-5" data-aos="fade-up" data-aos-delay="200">
+<iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d12763.773108464666!2d10.181532296759444!3d36.89170521107023!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x12e2cb75abbb1733%3A0x557a99cdf6c13b7b!2sESPRIT%20Ecole%20Sup%C3%A9rieure%20Priv%C3%A9e%20d&#39;Ing%C3%A9nierie%20et%20de%20Technologies!5e0!3m2!1sfr!2stn!4v1739034285659!5m2!1sfr!2stn" width="100%" height="270px" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div><!-- End Google Maps -->
+
+      <div class="container" data-aos="fade-up" data-aos-delay="100">
+
+        <div class="row gy-4">
+
+          <div class="col-lg-4">
+            <div class="info-item d-flex" data-aos="fade-up" data-aos-delay="300">
+              <i class="bi bi-geo-alt flex-shrink-0"></i>
+              <div>
+                <h3>Emplacement</h3>
+                <p>Av. Fethi Zouhir, Cebalat Ben Ammar 2083</p>
+              </div>
+            </div><!-- End Info Item -->
+
+            <div class="info-item d-flex" data-aos="fade-up" data-aos-delay="400">
+              <i class="bi bi-telephone flex-shrink-0"></i>
+              <div>
+                <h3>Appelez-nous</h3>
+                <p>+216 99 999 999</p>
+              </div>
+            </div><!-- End Info Item -->
+
+            <div class="info-item d-flex" data-aos="fade-up" data-aos-delay="500">
+              <i class="bi bi-envelope flex-shrink-0"></i>
+              <div>
+                <h3>Envoyez-nous un e-mail</h3>
+                <p>CareNova@esprit.tn</p>
+              </div>
+            </div><!-- End Info Item -->
+
+          </div>
+
+          <div class="col-lg-8">
+            <form action="forms/contact.php" method="post" class="php-email-form" data-aos="fade-up" data-aos-delay="200">
+              <div class="row gy-4">
+
+                <div class="col-md-6">
+                  <input type="text" name="name" class="form-control" placeholder="Votre Name" required="">
+                </div>
+
+                <div class="col-md-6 ">
+                  <input type="email" class="form-control" name="email" placeholder="Votre Email" required="">
+                </div>
+
+                <div class="col-md-12">
+                  <input type="text" class="form-control" name="subject" placeholder="Objet" required="">
+                </div>
+
+                <div class="col-md-12">
+                  <textarea class="form-control" name="message" rows="6" placeholder="Message" required=""></textarea>
+                </div>
+
+                <div class="col-md-12 text-center">
+                  <div class="loading">Loading</div>
+                  <div class="error-message"></div>
+                  <div class="sent-message">Your message has been sent. Thank you!</div>
+
+                  <button type="submit">Envoyer Message</button>
+                </div>
+
+              </div>
+            </form>
+          </div><!-- End Contact Form -->
+
+        </div>
+
+      </div>
+
+    </section><!-- /Contact Section -->
+
+  </main>
+{% endblock %}
+  <footer id="footer" class="footer light-background">
+
+    <div class="container footer-top">
+      <div class="row gy-4">
+        <div class="col-lg-4 col-md-6 footer-about">
+          <a href="index.html" class="logo d-flex align-items-center">
+            <span class="sitename">CareNova</span>
+          </a>
+          <div class="footer-contact pt-3">
+            <p>Ariana soghra</p>
+            <p>Av. Fethi Zouhir, Cebalat Ben Ammar 2083</p>
+            <p class="mt-3"><strong>Appelez-nous:</strong> <span>+216 99 999 999</span></p>
+            <p><strong>Email:</strong> <span>CareNova@esprit.tn</span></p>
+          </div>
+          <div class="social-links d-flex mt-4">
+            <a href="https://x.com/CareNova75982" target="_blank"><i class="bi bi-twitter-x"></i></a>
+            <a href="https://www.facebook.com/profile.php?id=61572644826741" target="_blank"><i class="bi bi-facebook"></i></a>
+            <a href="https://www.instagram.com/carenova2025/" target="_blank"><i class="bi bi-instagram"></i></a>
+          </div>
+        </div>
+
+        <div class="col-lg-2 col-md-3 footer-links">
+          <h4>Liens utiles</h4>
+          <ul>
+            <li><a href="#">Accueil</a></li>
+            <li><a href="#">À propos</a></li>
+            <li><a href="#">Services</a></li>
+            <li><a href="#">Médecins</a></li>
+            <li><a href="#">Rapport</a></li>
+          </ul>
+        </div>
+
+        <div class="col-lg-2 col-md-3 footer-links">
+          <h4>Nos Services</h4>
+          <ul>
+            <li><a href="#">Consultations en ligne</a></li>
+            <li><a href="#">Analyse de données Biométrique</a></li>
+            <li><a href="#">Forum médical</a></li>
+          </ul>
+        </div>
+        
+      </div>
+    </div>
+
+    <div class="container copyright text-center mt-4">
+      <p>© <span>Copyright</span> <strong class="px-1 sitename">NovaCare</strong> <span>All Rights Reserved</span></p>
+      <div class="credits">
+        Designed by NextGenCare
+      </div>
+    </div>
+
+  </footer>
+
+  <!-- Scroll Top -->
+  <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
+
+  <!-- Preloader -->
+  <div id="preloader"></div>
+
+<!-- Vendor JS Files -->
+<script src="{{ asset('vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ asset('vendor/php-email-form/validate.js') }}"></script>
+<script src="{{ asset('vendor/aos/aos.js') }}"></script>
+<script src="{{ asset('vendor/glightbox/js/glightbox.min.js') }}"></script>
+<script src="{{ asset('vendor/purecounter/purecounter_vanilla.js') }}"></script>
+<script src="{{ asset('vendor/swiper/swiper-bundle.min.js') }}"></script>
+
+
+  <!-- Main JS File -->
+  <script src="{{asset('js/main.js')}}"></script>
+
+</body>
+
+</html>

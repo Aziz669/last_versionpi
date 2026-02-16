@@ -1,0 +1,42 @@
+{% extends 'back_office/base.html.twig' %}
+
+{% block title %}Nouveau post{% endblock %}
+
+{% block body %}
+<div class="back-header">
+    <h1><i class="fas fa-plus-circle me-2"></i>Créer un nouveau post</h1>
+    <a href="{{ path('app_poste_index') }}" class="btn btn-outline-secondary btn-admin">
+        <i class="fas fa-arrow-left me-1"></i>Retour au Front Office
+    </a>
+</div>
+
+<div class="back-card">
+    {{ form_start(form, { 'attr': { 'class': 'needs-validation', 'novalidate': 'novalidate' } }) }}
+        <div class="mb-3">
+            {{ form_label(form.titrePoste) }}
+            {{ form_widget(form.titrePoste, { 'attr': { 'class': 'form-control form-control-lg', 'placeholder': 'Ex : Offre -20% abonnement' } }) }}
+            {{ form_errors(form.titrePoste) }}
+        </div>
+        <div class="mb-3">
+            {{ form_label(form.contenu) }}
+            {{ form_widget(form.contenu, { 'attr': { 'class': 'form-control', 'rows': 8, 'placeholder': 'Rédigez votre contenu...' } }) }}
+            {{ form_errors(form.contenu) }}
+        </div>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                {{ form_label(form.datePublication) }}
+                {{ form_widget(form.datePublication, { 'attr': { 'class': 'form-control' } }) }}
+                {{ form_errors(form.datePublication) }}
+            </div>
+            <div class="col-md-6 mb-3">
+                {{ form_label(form.statut) }}
+                {{ form_widget(form.statut, { 'attr': { 'class': 'form-select' } }) }}
+                {{ form_errors(form.statut) }}
+            </div>
+        </div>
+        <hr class="my-4">
+        <button type="submit" class="btn btn-primary btn-admin"><i class="fas fa-check me-2"></i> Publier le post</button>
+        <a href="{{ path('app_poste_index') }}" class="btn btn-outline-secondary btn-admin">Annuler</a>
+    {{ form_end(form) }}
+</div>
+{% endblock %}

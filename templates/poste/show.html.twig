@@ -1,0 +1,266 @@
+{% extends 'front_office/base.html.twig' %}
+
+{% block title %}{{ poste.titrePoste }}{% endblock %}
+
+{% block body %}
+<nav class="mb-3">
+    <a href="{{ path('app_poste_index') }}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i> Retour aux posts</a>
+</nav>
+
+<article class="post-card mb-4">
+    <div class="article-hero">
+        <div class="d-flex align-items-center mb-3">
+            <div class="avatar me-3">
+                {% if poste.auteur and poste.auteur.prenom %}
+                    {{ poste.auteur.prenom|slice(0, 1)|upper }}{{ poste.auteur.nom|slice(0, 1)|upper }}
+                {% else %}
+                    <i class="fas fa-user"></i>
+                {% endif %}
+            </div>
+            <div>
+                <div class="fw-semibold">{{ poste.auteur ? (poste.auteur.nom ~ ' ' ~ poste.auteur.prenom)|trim : poste.auteur.email ?? 'Auteur' }}</div>
+                <div class="text-muted small">
+                    {{ poste.datePublication ? poste.datePublication|date('d/m/Y à H:i') : '' }}
+                    {% if isScheduled|default(false) and isAuthor|default(false) %}
+                        · <span class="badge bg-info">Programmé pour le {{ poste.datePublication|date('d/m/Y') }} à {{ poste.datePublication|date('H:i') }}</span>
+                    {% else %}
+                        · <span class="badge bg-secondary">{{ poste.statut }}</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <h1 class="article-title">{{ poste.titrePoste }}</h1>
+        <div class="post-content">{{ poste.contenu|nl2br }}</div>
+    </div>
+
+    <div class="post-footer btn-actions" id="post-actions">
+        <div class="d-flex align-items-center flex-wrap gap-2 w-100">
+            <span class="likes-dislikes-summary text-muted small me-2" id="likes-dislikes-summary">
+                <i class="far fa-thumbs-up text-primary"></i> <strong class="likes-total">{{ poste.likesCount }}</strong> like{{ poste.likesCount > 1 ? 's' : '' }}
+                <span class="mx-1">·</span>
+                <i class="far fa-thumbs-down text-secondary"></i> <strong class="dislikes-total">{{ poste.dislikesCount }}</strong> dislike{{ poste.dislikesCount > 1 ? 's' : '' }}
+            </span>
+        {% if user and user.role == 'membre' %}
+            <form method="post" action="{{ path('app_post_like', { posteId: poste.id, action: 'like' }) }}" class="d-inline form-ajax-like" data-action="like">
+                <button type="submit" class="btn btn-sm btn-like {{ userLike and userLike.isLike ? 'btn-primary' : 'btn-outline-primary' }}"><i class="{{ userLike and userLike.isLike ? 'fas' : 'far' }} fa-thumbs-up me-1"></i> Like <span class="likes-count">({{ poste.likesCount }})</span></button>
+            </form>
+            <form method="post" action="{{ path('app_post_like', { posteId: poste.id, action: 'dislike' }) }}" class="d-inline form-ajax-like" data-action="dislike">
+                <button type="submit" class="btn btn-sm btn-dislike {{ userLike and not userLike.isLike ? 'btn-secondary' : 'btn-outline-secondary' }}"><i class="{{ userLike and not userLike.isLike ? 'fas' : 'far' }} fa-thumbs-down me-1"></i> Dislike <span class="dislikes-count">({{ poste.dislikesCount }})</span></button>
+            </form>
+            <form method="post" action="{{ path('app_favori_toggle', { posteId: poste.id }) }}" class="d-inline form-ajax-favori">
+                <button type="submit" class="btn btn-outline-warning btn-sm btn-favori">
+                    {% if isFavori %}<i class="fas fa-star me-1"></i> Retirer des favoris{% else %}<i class="far fa-star me-1"></i> Ajouter aux favoris{% endif %}
+                </button>
+            </form>
+        {% endif %}
+        </div>
+        {% if user and poste.auteur and poste.auteur.id == user.id %}
+            <span class="vr"></span>
+            <a href="{{ path('app_poste_edit', { id: poste.id }) }}" class="btn btn-warning btn-sm"><i class="fas fa-edit me-1"></i> Modifier</a>
+            <form method="post" action="{{ path('app_poste_delete', { id: poste.id }) }}" class="d-inline" onsubmit="return confirm('Supprimer ce post ?');">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ poste.id) }}">
+                <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-trash-alt me-1"></i> Supprimer</button>
+            </form>
+        {% endif %}
+    </div>
+</article>
+
+<section class="post-card">
+    <div class="p-4 pb-2">
+        <h2 class="section-title"><i class="far fa-comments me-2"></i>Commentaires <span id="commentaires-count">{{ commentaires|length }}</span> <span class="badge bg-success ms-2" id="realtime-indicator" style="display:none;"><i class="fas fa-circle fa-fade"></i> Temps réel</span></h2>
+        {% if formCommentaire %}
+            <div class="mb-4">
+                {{ form_start(formCommentaire, { 'action': path('app_poste_show', { id: poste.id }), 'attr': { 'class': 'comment-form comment-form-ajax', 'novalidate': 'novalidate' } }) }}
+                <div class="mb-2">
+                    {{ form_widget(formCommentaire.contenu, { 'attr': { 'class': 'form-control', 'rows': 3, 'placeholder': 'Écrivez votre commentaire...' } }) }}
+                    {{ form_errors(formCommentaire.contenu) }}
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm" id="comment-submit-btn"><i class="fas fa-paper-plane me-1"></i> Publier le commentaire</button>
+                {{ form_end(formCommentaire) }}
+            </div>
+        {% elseif not user %}
+            <p class="text-muted small mb-3">Connectez-vous pour ajouter un commentaire.</p>
+        {% endif %}
+    </div>
+    <div class="px-4 pb-4" id="commentaires-list">
+        {% for commentaire in commentaires %}
+            <div class="comment-card" data-comment-id="{{ commentaire.id }}">
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                    <div>
+                        <span class="comment-author">{{ commentaire.auteur.nom ?? commentaire.auteur.email ?? 'Anonyme' }}</span>
+                        <span class="comment-date">{{ commentaire.dateCommentaire|date('d/m/Y') }} à {{ commentaire.heureCommentaire|date('H:i') }}</span>
+                    </div>
+                    {% if user and (commentaire.auteur and commentaire.auteur.id == user.id or (app.session.get('user').role ?? null) == 'admin') %}
+                        <div class="comment-actions">
+                            <a href="{{ path('app_commentaire_edit', { id: commentaire.id }) }}" class="btn btn-outline-warning btn-sm py-0"><i class="fas fa-edit me-1"></i> Modifier</a>
+                            <form method="post" action="{{ path('app_commentaire_delete', { id: commentaire.id }) }}" class="d-inline" onsubmit="return confirm('Supprimer ce commentaire ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ commentaire.id) }}">
+                                <button type="submit" class="btn btn-outline-danger btn-sm py-0"><i class="fas fa-trash-alt me-1"></i> Supprimer</button>
+                            </form>
+                        </div>
+                    {% endif %}
+                </div>
+                <p class="comment-text mb-0 mt-2">{{ commentaire.contenu|nl2br }}</p>
+            </div>
+        {% else %}
+            <p class="text-muted text-center py-3 mb-0" id="no-comments-msg">Aucun commentaire. Soyez le premier à réagir.</p>
+        {% endfor %}
+    </div>
+</section>
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+(function() {
+    const posteId = {{ poste.id }};
+    const commentairesUrl = '{{ path('app_poste_commentaires_json', { id: poste.id }) }}';
+    const form = document.querySelector('.comment-form-ajax');
+
+    // Like / Dislike : envoi en AJAX, pas de redirection
+    document.querySelectorAll('.form-ajax-like').forEach(function(formLike) {
+        formLike.addEventListener('submit', function(e) {
+            e.preventDefault();
+            var btn = this.querySelector('button[type="submit"]');
+            var url = this.action;
+            if (btn) btn.disabled = true;
+            fetch(url, { method: 'POST', headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' })
+                .then(function(r) { return r.json(); })
+                .then(function(json) {
+                    if (btn) btn.disabled = false;
+                    if (json && json.success) {
+                        var likeEl = document.querySelector('.btn-like');
+                        var dislikeEl = document.querySelector('.btn-dislike');
+                        var lc = document.querySelector('.likes-count');
+                        var dc = document.querySelector('.dislikes-count');
+                        var likesTotal = document.querySelector('.likes-total');
+                        var dislikesTotal = document.querySelector('.dislikes-total');
+                        var summaryEl = document.getElementById('likes-dislikes-summary');
+                        if (lc) lc.textContent = '(' + json.likes + ')';
+                        if (dc) dc.textContent = '(' + json.dislikes + ')';
+                        if (likesTotal) likesTotal.textContent = json.likes;
+                        if (dislikesTotal) dislikesTotal.textContent = json.dislikes;
+                        if (summaryEl) {
+                            var l = json.likes, d = json.dislikes;
+                            summaryEl.innerHTML = '<i class="far fa-thumbs-up text-primary"></i> <strong class="likes-total">' + l + '</strong> like' + (l !== 1 ? 's' : '') + ' <span class="mx-1">·</span> <i class="far fa-thumbs-down text-secondary"></i> <strong class="dislikes-total">' + d + '</strong> dislike' + (d !== 1 ? 's' : '');
+                        }
+                        if (likeEl) {
+                            if (json.action === 'liked') { likeEl.classList.add('btn-primary'); likeEl.classList.remove('btn-outline-primary'); likeEl.querySelector('i').className = 'fas fa-thumbs-up me-1'; }
+                            else if (json.action === 'removed' || json.action === 'disliked') { likeEl.classList.remove('btn-primary'); likeEl.classList.add('btn-outline-primary'); likeEl.querySelector('i').className = 'far fa-thumbs-up me-1'; }
+                        }
+                        if (dislikeEl) {
+                            if (json.action === 'disliked') { dislikeEl.classList.add('btn-secondary'); dislikeEl.classList.remove('btn-outline-secondary'); dislikeEl.querySelector('i').className = 'fas fa-thumbs-down me-1'; }
+                            else if (json.action === 'removed' || json.action === 'liked') { dislikeEl.classList.remove('btn-secondary'); dislikeEl.classList.add('btn-outline-secondary'); dislikeEl.querySelector('i').className = 'far fa-thumbs-down me-1'; }
+                        }
+                    }
+                })
+                .catch(function() { if (btn) btn.disabled = false; });
+        });
+    });
+
+    // Favori : envoi en AJAX, pas de redirection
+    document.querySelectorAll('.form-ajax-favori').forEach(function(formFavori) {
+        formFavori.addEventListener('submit', function(e) {
+            e.preventDefault();
+            var btn = this.querySelector('button[type="submit"]');
+            var url = this.action;
+            if (btn) btn.disabled = true;
+            fetch(url, { method: 'POST', headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' })
+                .then(function(r) { return r.json(); })
+                .then(function(json) {
+                    if (btn) btn.disabled = false;
+                    if (json && json.success && json.action) {
+                        var icon = btn.querySelector('i');
+                        if (json.action === 'added') {
+                            btn.innerHTML = '<i class="fas fa-star me-1"></i> Retirer des favoris';
+                        } else {
+                            btn.innerHTML = '<i class="far fa-star me-1"></i> Ajouter aux favoris';
+                        }
+                    }
+                })
+                .catch(function() { if (btn) btn.disabled = false; });
+        });
+    });
+    const listEl = document.getElementById('commentaires-list');
+    const countEl = document.getElementById('commentaires-count');
+    const noCommentsMsg = document.getElementById('no-comments-msg');
+    const realtimeIndicator = document.getElementById('realtime-indicator');
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    const editCommentUrlTemplate = '{{ path('app_commentaire_edit', { id: 'PLACEHOLDER' }) }}';
+    function renderComment(c) {
+        const actions = c.canEdit ? '<div class="comment-actions"><a href="' + editCommentUrlTemplate.replace('PLACEHOLDER', c.id) + '" class="btn btn-outline-warning btn-sm py-0"><i class="fas fa-edit me-1"></i> Modifier</a></div>' : '';
+        return '<div class="comment-card" data-comment-id="' + c.id + '"><div class="d-flex justify-content-between align-items-start flex-wrap gap-2"><div><span class="comment-author">' + escapeHtml(c.auteur) + '</span><span class="comment-date">' + escapeHtml(c.date) + ' à ' + escapeHtml(c.heure) + '</span></div>' + actions + '</div><p class="comment-text mb-0 mt-2">' + escapeHtml((c.contenu || '')).replace(/\n/g, '<br>') + '</p></div>';
+    }
+
+    function loadComments() {
+        fetch(commentairesUrl, { headers: { 'Accept': 'application/json' } })
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (realtimeIndicator) realtimeIndicator.style.display = 'inline-block';
+                const commentaires = data.commentaires || [];
+                if (countEl) countEl.textContent = commentaires.length;
+                if (!listEl) return;
+                if (commentaires.length === 0) {
+                    if (noCommentsMsg) {
+                        listEl.innerHTML = '';
+                        listEl.appendChild(noCommentsMsg);
+                    } else {
+                        listEl.innerHTML = '<p class="text-muted text-center py-3 mb-0" id="no-comments-msg">Aucun commentaire. Soyez le premier à réagir.</p>';
+                    }
+                    return;
+                }
+                const fragment = document.createDocumentFragment();
+                commentaires.forEach(function(c) {
+                    const div = document.createElement('div');
+                    div.innerHTML = renderComment(c).trim();
+                    fragment.appendChild(div.firstChild);
+                });
+                listEl.innerHTML = '';
+                listEl.appendChild(fragment);
+                if (noCommentsMsg) listEl.querySelector('#no-comments-msg') || listEl.appendChild(noCommentsMsg);
+            })
+            .catch(function() {});
+    }
+
+    if (commentairesUrl) {
+        setInterval(loadComments, 4000);
+        loadComments();
+    }
+
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('comment-submit-btn');
+            const formData = new FormData(form);
+            if (btn) btn.disabled = true;
+            fetch(form.action, { method: 'POST', body: formData, headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } })
+                .then(function(r) { return r.json().catch(function() { return null; }); })
+                .then(function(json) {
+                    if (btn) btn.disabled = false;
+                    if (json && json.success && json.comment) {
+                        if (noCommentsMsg && noCommentsMsg.parentNode) noCommentsMsg.remove();
+                        const div = document.createElement('div');
+                        div.innerHTML = renderComment(json.comment).trim();
+                        listEl.insertBefore(div.firstChild, listEl.firstChild);
+                        if (countEl) countEl.textContent = (parseInt(countEl.textContent, 10) || 0) + 1;
+                        form.reset();
+                        loadComments();
+                    } else {
+                        window.location.reload();
+                    }
+                })
+                .catch(function() {
+                    if (btn) btn.disabled = false;
+                    window.location.reload();
+                });
+        });
+    }
+})();
+</script>
+{% endblock %}
+{% endblock %}

@@ -1,0 +1,206 @@
+{% extends 'front_office/index.html.twig' %}
+
+{% block content %}
+<div class="edit-article-container">
+    <h1>Modifier Article</h1>
+
+    <style>
+    /* Conteneur principal pour la page de modification */
+.edit-article-container {
+    max-width: 800px;
+    margin: 50px auto; /* Centrer horizontalement */
+    padding: 20px;
+    background-color: #fff;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+/* Animation d'apparition */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Titre de la page */
+.edit-article-container h1 {
+    text-align: center;
+    color: #2c3e50;
+    margin-bottom: 20px;
+    font-size: 28px;
+}
+
+/* Styles pour le formulaire */
+.edit-article-container form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.edit-article-container form label {
+    font-weight: bold;
+    color: #34495e;
+    margin-bottom: 5px;
+}
+
+.edit-article-container form input[type="text"],
+.edit-article-container form textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 16px;
+    transition: border-color 0.3s ease;
+}
+
+.edit-article-container form input[type="text"]:focus,
+.edit-article-container form textarea:focus {
+    border-color: #3498db;
+    outline: none;
+}
+
+.edit-article-container form textarea {
+    resize: vertical; /* Permet de redimensionner verticalement */
+    min-height: 150px;
+}
+
+/* Bouton de soumission */
+.edit-article-container form button[type="submit"] {
+    align-self: flex-start;
+    background-color: #3498db;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.edit-article-container form button[type="submit"]:hover {
+    background-color: #2980b9;
+}
+
+/* Lien "Retour à la liste" */
+.edit-article-container a {
+    display: inline-block;
+    margin-top: 20px;
+    color: #3498db;
+    text-decoration: none;
+    font-size: 14px;
+    transition: color 0.3s ease;
+}
+
+.edit-article-container a:hover {
+    color: #2980b9;
+}/* Conteneur principal pour la page de modification */
+.edit-article-container {
+    max-width: 800px;
+    margin: 50px auto; /* Centrer horizontalement */
+    padding: 20px;
+    background-color: #fff;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+/* Animation d'apparition */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Titre de la page */
+.edit-article-container h1 {
+    text-align: center;
+    color: #2c3e50;
+    margin-bottom: 20px;
+    font-size: 28px;
+}
+
+/* Styles pour le formulaire */
+.edit-article-container form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.edit-article-container form label {
+    font-weight: bold;
+    color: #34495e;
+    margin-bottom: 5px;
+}
+
+.edit-article-container form input[type="text"],
+.edit-article-container form textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 16px;
+    transition: border-color 0.3s ease;
+}
+
+.edit-article-container form input[type="text"]:focus,
+.edit-article-container form textarea:focus {
+    border-color: #3498db;
+    outline: none;
+}
+
+.edit-article-container form textarea {
+    resize: vertical; /* Permet de redimensionner verticalement */
+    min-height: 150px;
+}
+
+/* Bouton de soumission */
+.edit-article-container form button[type="submit"] {
+    align-self: flex-start;
+    background-color: #3498db;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.edit-article-container form button[type="submit"]:hover {
+    background-color: #2980b9;
+}
+
+/* Lien "Retour à la liste" */
+.edit-article-container a {
+    display: inline-block;
+    margin-top: 20px;
+    color: #3498db;
+    text-decoration: none;
+    font-size: 14px;
+    transition: color 0.3s ease;
+}
+
+.edit-article-container a:hover {
+    color: #2980b9;
+}
+    </style>
+
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+        <button type="submit" class="btn btn-primary">Mise a jour</button>
+    {{ form_end(form) }}
+
+    <a href="{{ path('app_articles') }}">Retour a la liste</a>
+</div>
+{% endblock %}
