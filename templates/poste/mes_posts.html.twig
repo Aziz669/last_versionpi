@@ -14,6 +14,37 @@
 
 <p class="text-muted small mb-3">Vous voyez uniquement les posts que vous avez créés. Vous pouvez les modifier ou les supprimer.</p>
 
+<form method="get" action="{{ path('app_poste_mes_posts') }}" class="post-card p-3 mb-4">
+    <div class="row g-2">
+        <div class="col-md-4">
+            <input type="text" name="q" value="{{ search|default('') }}" class="form-control" placeholder="Rechercher...">
+        </div>
+        <div class="col-md-3">
+            <select name="categorie" class="form-select">
+                <option value="">Toutes les catégories</option>
+                <option value="Offre" {{ (categorie|default('')) == 'Offre' ? 'selected' : '' }}>Offre</option>
+                <option value="Programme" {{ (categorie|default('')) == 'Programme' ? 'selected' : '' }}>Programme</option>
+                <option value="Actualité" {{ (categorie|default('')) == 'Actualité' ? 'selected' : '' }}>Actualité</option>
+                <option value="Cours" {{ (categorie|default('')) == 'Cours' ? 'selected' : '' }}>Cours</option>
+                <option value="Conseil" {{ (categorie|default('')) == 'Conseil' ? 'selected' : '' }}>Conseil</option>
+                <option value="Autre" {{ (categorie|default('')) == 'Autre' ? 'selected' : '' }}>Autre</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select name="statut" class="form-select">
+                <option value="">Tous les statuts</option>
+                <option value="Actif" {{ (statut|default('')) == 'Actif' ? 'selected' : '' }}>Actif</option>
+                <option value="Modéré" {{ (statut|default('')) == 'Modéré' ? 'selected' : '' }}>Modéré</option>
+                <option value="Fermé" {{ (statut|default('')) == 'Fermé' ? 'selected' : '' }}>Fermé</option>
+                <option value="Supprimé" {{ (statut|default('')) == 'Supprimé' ? 'selected' : '' }}>Supprimé</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100"><i class="fas fa-filter me-1"></i>Filtrer</button>
+        </div>
+    </div>
+</form>
+
 {% for poste in pagination %}
     <article class="post-card mb-3">
         <a href="{{ path('app_poste_show', { id: poste.id }) }}" class="text-decoration-none text-dark">
@@ -29,9 +60,13 @@
                     <div class="author">{{ poste.auteur ? (poste.auteur.nom ~ ' ' ~ poste.auteur.prenom)|trim : poste.auteur.email ?? 'Auteur' }}</div>
                     <div class="date">{{ poste.datePublication ? poste.datePublication|date('d/m/Y à H:i') : '' }}</div>
                 </div>
+                {% if poste.categorie %}<span class="badge bg-info me-1">{{ poste.categorie }}</span>{% endif %}
                 <span class="badge {{ poste.statut == 'Supprimé' ? 'bg-secondary' : 'bg-light text-dark' }} badge-statut">{{ poste.statut }}</span>
             </div>
             <div class="post-body">
+                {% if poste.imageName %}
+                    <img src="{{ vich_uploader_asset(poste, 'imageFile') }}" alt="{{ poste.titrePoste }}" class="img-fluid rounded mb-2" style="max-height: 200px; object-fit: cover; width: 100%;">
+                {% endif %}
                 <h2 class="post-title">{{ poste.titrePoste }}</h2>
                 <p class="post-content mb-0">{{ poste.contenu|slice(0, 200) }}{% if poste.contenu|length > 200 %}...{% endif %}</p>
             </div>

@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Commentaire;
+use App\Entity\Etats;
 use App\Entity\Poste;
 use App\Entity\User;
 use App\Form\CommentaireType;
@@ -28,7 +29,7 @@ class PosteController extends AbstractController
     }
 
     /**
-     * Liste tous les posts (accessible à tous)
+     * Liste tous les posts (accessible à tous) - avec recherche et filtre par catégorie
      */
     #[Route('/', name: 'app_poste_index', methods: ['GET'])]
     public function index(
@@ -44,13 +45,9 @@ class PosteController extends AbstractController
             $user = $this->entityManager->getRepository(User::class)->find($userId);
         }
 
-        $queryBuilder = $posteRepository->createQueryBuilder('p')
-            ->where('p.statut != :supprime')
-            ->andWhere('p.datePublication <= :now')
-            ->setParameter('supprime', 'Supprimé')
-            ->setParameter('now', new \DateTime())
-            ->orderBy('p.datePublication', 'DESC')
-            ->getQuery();
+        $search = $request->query->get('q');
+        $categorie = $request->query->get('categorie');
+        $queryBuilder = $posteRepository->getQueryBuilderWithFilters($search, $categorie)->getQuery();
 
         $pagination = $paginator->paginate(
             $queryBuilder,
@@ -61,6 +58,8 @@ class PosteController extends AbstractController
         return $this->render('poste/index.html.twig', [
             'pagination' => $pagination,
             'user' => $user,
+            'search' => $search,
+            'categorie' => $categorie,
         ]);
     }
 
@@ -87,7 +86,10 @@ class PosteController extends AbstractController
             return $this->redirectToRoute('app_poste_index');
         }
 
-        $queryBuilder = $posteRepository->getQueryBuilderByAuteur($user)->getQuery();
+        $search = $request->query->get('q');
+        $categorie = $request->query->get('categorie');
+        $statut = $request->query->get('statut');
+        $queryBuilder = $posteRepository->getQueryBuilderByAuteurWithFilters($user, $search, $categorie, $statut)->getQuery();
         $pagination = $paginator->paginate(
             $queryBuilder,
             $request->query->getInt('page', 1),
@@ -97,6 +99,9 @@ class PosteController extends AbstractController
         return $this->render('poste/mes_posts.html.twig', [
             'pagination' => $pagination,
             'user' => $user,
+            'search' => $search,
+            'categorie' => $categorie,
+            'statut' => $statut,
         ]);
     }
 
@@ -309,8 +314,10 @@ class PosteController extends AbstractController
         $userId = $userSession['id'];
         $user = $this->entityManager->getRepository(User::class)->find($userId);
 
-        // Seul l'auteur du post peut le modifier
-        if ($poste->getAuteur() !== $user) {
+        // Auteur ou admin peut modifier (admin = modération avancée)
+        $isAdmin = ($userSession['role'] ?? null) === 'admin';
+        $isAuthor = $poste->getAuteur() && (int) $poste->getAuteur()->getId() === (int) $user->getId();
+        if (!$isAuthor && !$isAdmin) {
             $this->addFlash('error', 'Vous ne pouvez modifier que vos propres posts.');
             return $this->redirectToRoute('app_poste_show', ['id' => $poste->getId()]);
         }
@@ -349,8 +356,10 @@ class PosteController extends AbstractController
         $userId = $userSession['id'];
         $user = $this->entityManager->getRepository(User::class)->find($userId);
 
-        // Seul l'auteur du post peut le supprimer
-        if ($poste->getAuteur() !== $user) {
+        // Auteur ou admin peut supprimer
+        $isAdmin = ($userSession['role'] ?? null) === 'admin';
+        $isAuthor = $poste->getAuteur() && (int) $poste->getAuteur()->getId() === (int) $user->getId();
+        if (!$isAuthor && !$isAdmin) {
             $this->addFlash('error', 'Vous ne pouvez supprimer que vos propres posts.');
             return $this->redirectToRoute('app_poste_show', ['id' => $poste->getId()]);
         }

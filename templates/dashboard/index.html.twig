@@ -1,0 +1,76 @@
+{% extends 'back_office/base.html.twig' %}
+
+{% block title %}Tableau de bord{% endblock %}
+
+{% block body %}
+<div class="back-header">
+    <h1><i class="fas fa-chart-line me-2"></i>Tableau de bord</h1>
+    {% if app.session.get('user').role == 'admin' %}
+        <a href="{{ path('app_moderation') }}" class="btn btn-warning btn-admin">
+            <i class="fas fa-shield-alt me-2"></i>Modération
+        </a>
+    {% endif %}
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <h3>{{ nbPosts }}</h3>
+            <p><i class="fas fa-newspaper me-2"></i>Total des posts</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card success">
+            <h3>{{ nbPostsActifs }}</h3>
+            <p><i class="fas fa-check-circle me-2"></i>Posts actifs</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card warning">
+            <h3>{{ nbCommentaires }}</h3>
+            <p><i class="fas fa-comments me-2"></i>Commentaires actifs</p>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-lg-6">
+        <div class="back-card">
+            <h5 class="mb-4"><i class="fas fa-fire me-2"></i>Posts les plus populaires</h5>
+            {% if postsPopulaires|length > 0 %}
+                <ul class="list-group list-group-flush">
+                    {% for poste in postsPopulaires %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <a href="{{ path('app_poste_show', { id: poste.id }) }}" class="text-decoration-none text-dark">
+                                {{ poste.titrePoste|slice(0, 40) }}{% if poste.titrePoste|length > 40 %}...{% endif %}
+                            </a>
+                            <span class="badge bg-success rounded-pill">
+                                <i class="fas fa-thumbs-up me-1"></i>{{ poste.likesCount }}
+                            </span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-muted mb-0">Aucun post pour le moment.</p>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="back-card">
+            <h5 class="mb-4"><i class="fas fa-chart-pie me-2"></i>Répartition par catégorie</h5>
+            {% if parCategorie|length > 0 %}
+                <ul class="list-group list-group-flush">
+                    {% for item in parCategorie %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            {{ item.categorie ?? 'Non définie' }}
+                            <span class="badge bg-primary rounded-pill">{{ item.nb }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-muted mb-0">Aucune donnée disponible.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends 'back_office/base.html.twig' %}
+
+{% block title %}Modération{% endblock %}
+
+{% block body %}
+<div class="back-header">
+    <h1><i class="fas fa-shield-alt me-2"></i>Modération des posts</h1>
+    <a href="{{ path('app_dashboard') }}" class="btn btn-outline-secondary btn-admin">
+        <i class="fas fa-arrow-left me-2"></i>Retour au tableau de bord
+    </a>
+</div>
+
+<div class="back-card">
+    <p class="text-muted mb-4">En tant qu'administrateur, vous pouvez modifier ou supprimer n'importe quel post.</p>
+    <div class="table-responsive">
+        <table class="table table-admin table-hover">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Titre</th>
+                    <th>Catégorie</th>
+                    <th>Statut</th>
+                    <th>Auteur</th>
+                    <th>Date</th>
+                    <th>Likes</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for poste in pagination %}
+                    <tr>
+                        <td>{{ poste.id }}</td>
+                        <td>{{ poste.titrePoste|slice(0, 35) }}{% if poste.titrePoste|length > 35 %}...{% endif %}</td>
+                        <td><span class="badge bg-secondary">{{ poste.categorie ?? '-' }}</span></td>
+                        <td>
+                            <span class="badge {{ poste.statut == 'Actif' ? 'bg-success' : (poste.statut == 'Supprimé' ? 'bg-danger' : 'bg-warning text-dark') }}">
+                                {{ poste.statut }}
+                            </span>
+                        </td>
+                        <td>{{ poste.auteur ? (poste.auteur.nom ~ ' ' ~ poste.auteur.prenom)|trim : poste.auteur.email ?? '-' }}</td>
+                        <td>{{ poste.datePublication ? poste.datePublication|date('d/m/Y H:i') : '-' }}</td>
+                        <td>{{ poste.likesCount }}</td>
+                        <td>
+                            <a href="{{ path('app_poste_show', { id: poste.id }) }}" class="btn btn-sm btn-outline-primary" title="Voir">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a href="{{ path('app_poste_edit', { id: poste.id }) }}" class="btn btn-sm btn-warning" title="Modérer">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">Aucun post.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if pagination is defined and pagination|length > 0 %}
+        <div class="d-flex justify-content-center mt-4">
+            {{ knp_pagination_render(pagination) }}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -21,6 +21,7 @@
                 <div class="fw-semibold">{{ poste.auteur ? (poste.auteur.nom ~ ' ' ~ poste.auteur.prenom)|trim : poste.auteur.email ?? 'Auteur' }}</div>
                 <div class="text-muted small">
                     {{ poste.datePublication ? poste.datePublication|date('d/m/Y à H:i') : '' }}
+                    {% if poste.categorie %}<span class="badge bg-info me-1">{{ poste.categorie }}</span>{% endif %}
                     {% if isScheduled|default(false) and isAuthor|default(false) %}
                         · <span class="badge bg-info">Programmé pour le {{ poste.datePublication|date('d/m/Y') }} à {{ poste.datePublication|date('H:i') }}</span>
                     {% else %}
@@ -30,6 +31,11 @@
             </div>
         </div>
         <h1 class="article-title">{{ poste.titrePoste }}</h1>
+        {% if poste.imageName %}
+            <div class="mb-3">
+                <img src="{{ vich_uploader_asset(poste, 'imageFile') }}" alt="{{ poste.titrePoste }}" class="img-fluid rounded" style="max-height: 400px; object-fit: cover;">
+            </div>
+        {% endif %}
         <div class="post-content">{{ poste.contenu|nl2br }}</div>
     </div>
 
@@ -54,7 +60,7 @@
             </form>
         {% endif %}
         </div>
-        {% if user and poste.auteur and poste.auteur.id == user.id %}
+        {% if user and (poste.auteur and poste.auteur.id == user.id or (app.session.has('user') and app.session.get('user').role == 'admin')) %}
             <span class="vr"></span>
             <a href="{{ path('app_poste_edit', { id: poste.id }) }}" class="btn btn-warning btn-sm"><i class="fas fa-edit me-1"></i> Modifier</a>
             <form method="post" action="{{ path('app_poste_delete', { id: poste.id }) }}" class="d-inline" onsubmit="return confirm('Supprimer ce post ?');">

@@ -367,7 +367,12 @@
                         {% endif %}
                     {% endif %}
                 </ul>
-                <div class="user-menu">
+                <div class="user-menu d-flex align-items-center gap-3">
+                    <span class="weather-widget text-white d-flex align-items-center gap-2" title="Météo via API Open-Meteo">
+                        <i class="fas fa-cloud-sun"></i>
+                        <span id="weather-temp">--°C</span>
+                        <span id="weather-desc" class="small d-none d-md-inline"></span>
+                    </span>
                     {% if app.session.has('user') %}
                         <span class="user-badge">
                             <i class="fas fa-user me-1"></i>{{ app.session.get('user').email ?? 'Connecté' }}
@@ -407,12 +412,30 @@
 
     <footer class="text-center py-4 mt-5" style="background: linear-gradient(135deg, var(--pistache-light) 0%, var(--pistache) 100%); border-radius: 12px 12px 0 0; margin-top: 48px !important;">
         <div class="container">
-            <p class="mb-0 text-dark fw-medium">&copy; {{ "now"|date("Y") }} Salle de sport. Tous droits réservés.</p>
+            <p class="mb-2 text-dark fw-medium">&copy; {{ "now"|date("Y") }} Salle de sport. Tous droits réservés.</p>
+            <p class="mb-0 small text-muted">
+                <a href="{{ path('app_api_meteo') }}" class="text-dark text-decoration-underline" target="_blank">API Météo</a>
+                &bull;
+                <a href="{{ path('app_api_posts_list') }}" class="text-dark text-decoration-underline" target="_blank">API Posts</a>
+            </p>
         </div>
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
+        // Widget météo (API Open-Meteo)
+        fetch('{{ path('app_api_meteo') }}')
+            .then(r => r.json())
+            .then(data => {
+                if (data.temp !== undefined) {
+                    const tempEl = document.getElementById('weather-temp');
+                    const descEl = document.getElementById('weather-desc');
+                    if (tempEl) tempEl.textContent = Math.round(data.temp) + '°C';
+                    if (descEl) descEl.textContent = data.description || '';
+                }
+            })
+            .catch(() => {});
+
         // Animation au scroll
         document.addEventListener('DOMContentLoaded', function() {
             const cards = document.querySelectorAll('.post-card');

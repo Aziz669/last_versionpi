@@ -18,6 +18,12 @@
             {{ form_errors(form.titrePoste) }}
         </div>
         <div class="mb-3">
+            {{ form_row(form.categorie) }}
+        </div>
+        <div class="mb-3">
+            {{ form_row(form.imageFile) }}
+        </div>
+        <div class="mb-3">
             {{ form_label(form.contenu) }}
             {{ form_widget(form.contenu, { 'attr': { 'class': 'form-control', 'rows': 8 } }) }}
             {{ form_errors(form.contenu) }}

@@ -3,12 +3,34 @@
 {% block title %}Liste des posts{% endblock %}
 
 {% block body %}
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
     <h1 class="h4 mb-0 fw-bold">Publications</h1>
     <a href="{{ path('app_poste_new') }}" class="btn btn-primary btn-create">
         <i class="fas fa-plus me-2"></i>Créer un post
     </a>
 </div>
+
+<form method="get" action="{{ path('app_poste_index') }}" class="post-card p-3 mb-4">
+    <div class="row g-2">
+        <div class="col-md-5">
+            <input type="text" name="q" value="{{ search|default('') }}" class="form-control" placeholder="Rechercher (titre, contenu)...">
+        </div>
+        <div class="col-md-4">
+            <select name="categorie" class="form-select">
+                <option value="">Toutes les catégories</option>
+                <option value="Offre" {{ (categorie|default('')) == 'Offre' ? 'selected' : '' }}>Offre</option>
+                <option value="Programme" {{ (categorie|default('')) == 'Programme' ? 'selected' : '' }}>Programme</option>
+                <option value="Actualité" {{ (categorie|default('')) == 'Actualité' ? 'selected' : '' }}>Actualité</option>
+                <option value="Cours" {{ (categorie|default('')) == 'Cours' ? 'selected' : '' }}>Cours</option>
+                <option value="Conseil" {{ (categorie|default('')) == 'Conseil' ? 'selected' : '' }}>Conseil</option>
+                <option value="Autre" {{ (categorie|default('')) == 'Autre' ? 'selected' : '' }}>Autre</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search me-2"></i>Rechercher</button>
+        </div>
+    </div>
+</form>
 
 {% for poste in pagination %}
     <article class="post-card mb-3">
@@ -25,9 +47,13 @@
                     <div class="author">{{ poste.auteur ? (poste.auteur.nom ~ ' ' ~ poste.auteur.prenom)|trim : poste.auteur.email ?? 'Auteur' }}</div>
                     <div class="date">{{ poste.datePublication ? poste.datePublication|date('d/m/Y à H:i') : '' }}</div>
                 </div>
+                {% if poste.categorie %}<span class="badge bg-info me-1">{{ poste.categorie }}</span>{% endif %}
                 <span class="badge bg-light text-dark badge-statut">{{ poste.statut }}</span>
             </div>
             <div class="post-body">
+                {% if poste.imageName %}
+                    <img src="{{ vich_uploader_asset(poste, 'imageFile') }}" alt="{{ poste.titrePoste }}" class="img-fluid rounded mb-2" style="max-height: 200px; object-fit: cover; width: 100%;">
+                {% endif %}
                 <h2 class="post-title">{{ poste.titrePoste }}</h2>
                 <p class="post-content mb-0">{{ poste.contenu|slice(0, 200) }}{% if poste.contenu|length > 200 %}...{% endif %}</p>
             </div>
@@ -38,7 +64,7 @@
                 <i class="far fa-thumbs-down text-secondary ms-2"></i> {{ poste.dislikesCount }}
             </span>
             <a href="{{ path('app_poste_show', { id: poste.id }) }}" class="btn btn-outline-primary btn-sm"><i class="far fa-comment me-1"></i> Voir et commenter</a>
-            {% if user and poste.auteur and poste.auteur.id == user.id %}
+            {% if user and (poste.auteur and poste.auteur.id == user.id or (app.session.has('user') and app.session.get('user').role == 'admin')) %}
                 <div class="d-flex gap-1">
                     <a href="{{ path('app_poste_edit', { id: poste.id }) }}" class="btn btn-warning btn-sm"><i class="fas fa-edit me-1"></i> Modifier</a>
                     <form method="post" action="{{ path('app_poste_delete', { id: poste.id }) }}" class="d-inline" onsubmit="return confirm('Supprimer ce post ?');">

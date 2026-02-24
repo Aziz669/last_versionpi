@@ -6,11 +6,14 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\Validator\Constraints as Assert;
 use App\Repository\PosteRepository;
+use Vich\UploaderBundle\Mapping\Annotation as Vich;
 
 #[ORM\Entity(repositoryClass: PosteRepository::class)]
 #[ORM\Table(name: 'poste')]
+#[Vich\Uploadable]
 class Poste
 {
     #[ORM\Id]
@@ -52,9 +55,19 @@ class Poste
     #[Assert\Choice(choices: [Etats::ACTIF, Etats::MODERE, Etats::FERME, Etats::SUPPRIME], message: "Le statut choisi n'est pas valide.")]
     private ?string $statut = null;
 
+    #[ORM\Column(type: Types::STRING, length: 50, nullable: true)]
+    #[Assert\Choice(choices: ['Offre', 'Programme', 'Actualité', 'Cours', 'Conseil', 'Autre'], message: "La catégorie choisie n'est pas valide.")]
+    private ?string $categorie = null;
+
     #[ORM\ManyToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(nullable: false)]
     private ?User $auteur = null;
+
+    #[Vich\UploadableField(mapping: 'poste_image', fileNameProperty: 'imageName')]
+    private ?File $imageFile = null;
+
+    #[ORM\Column(type: Types::STRING, length: 255, nullable: true)]
+    private ?string $imageName = null;
 
     /** Relation Poste 1 -> N Commentaire (un post reçoit plusieurs commentaires) */
     #[ORM\OneToMany(targetEntity: Commentaire::class, mappedBy: 'poste', orphanRemoval: true)]
@@ -72,6 +85,7 @@ class Poste
         $this->datecreation = new \DateTime();
         $this->heurecreation = new \DateTime();
         $this->statut = Etats::ACTIF;
+        $this->categorie = \App\Entity\Categorie::ACTUALITE;
         $this->commentaires = new ArrayCollection();
         $this->likes = new ArrayCollection();
         $this->favoris = new ArrayCollection();
@@ -148,6 +162,17 @@ class Poste
         return $this;
     }
 
+    public function getCategorie(): ?string
+    {
+        return $this->categorie;
+    }
+
+    public function setCategorie(?string $categorie): self
+    {
+        $this->categorie = $categorie;
+        return $this;
+    }
+
     public function getAuteur(): ?User
     {
         return $this->auteur;
@@ -157,6 +182,28 @@ class Poste
     {
         $this->auteur = $auteur;
         return $this;
+    }
+
+    public function setImageFile(?File $imageFile = null): self
+    {
+        $this->imageFile = $imageFile;
+        return $this;
+    }
+
+    public function getImageFile(): ?File
+    {
+        return $this->imageFile;
+    }
+
+    public function setImageName(?string $imageName): self
+    {
+        $this->imageName = $imageName;
+        return $this;
+    }
+
+    public function getImageName(): ?string
+    {
+        return $this->imageName;
     }
 
     /**

@@ -4,14 +4,17 @@ namespace App\Form;
 
 use App\Entity\Poste;
 use App\Entity\Etats;
+use App\Entity\Categorie;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
 use Symfony\Component\Form\Extension\Core\Type\TimeType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Vich\UploaderBundle\Form\Type\VichImageType;
 
 class PosteType extends AbstractType
 {
@@ -25,6 +28,21 @@ class PosteType extends AbstractType
                     'class' => 'form-control',
                     'placeholder' => 'Entrez le titre du poste'
                 ]
+            ])
+            ->add('imageFile', VichImageType::class, [
+                'label' => 'Image du post (optionnel)',
+                'required' => false,
+                'allow_delete' => true,
+                'download_uri' => false,
+                'image_uri' => true,
+                'attr' => ['class' => 'form-control'],
+            ])
+            ->add('categorie', ChoiceType::class, [
+                'label' => 'Catégorie',
+                'choices' => Categorie::getChoices(),
+                'required' => false,
+                'placeholder' => '-- Choisir --',
+                'attr' => ['class' => 'form-select'],
             ])
             ->add('contenu', TextareaType::class, [
                 'label' => 'Contenu',
